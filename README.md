@@ -1,6 +1,6 @@
-# ارسم وتذكّر — Draw & Remember
+# ارسم وتذكّر: Draw & Remember
 
-A fast-paced "draw and remember" party game for groups: memorize a set of words, draw them from memory, then get quizzed on what you drew. Arabic-first, fully trilingual. A single static site — no backend, no build step, no account needed.
+A fast-paced "draw and remember" party game for groups: memorize a set of words, draw them from memory, then get quizzed on what you drew. Arabic-first, fully trilingual. A single static site, no backend, no build step, no account needed.
 
 **Live:** https://draw.malto.icu
 
@@ -10,13 +10,13 @@ A fast-paced "draw and remember" party game for groups: memorize a set of words,
 - Two play modes: **Sequential** (one word revealed at a time, on a timer) and **Classic** (study all words together, then draw blind)
 - Auto-scored recall quiz at the end, with a per-browser leaderboard
 - Optional spoken-word narration (Web Speech API), off by default, toggled independently from sound effects
-- **Judge mode** — one person controls the screen and reads words aloud to the group; they see the full, in-order answer list and record a simple Correct/Wrong call instead of guessing from a picker
+- **Judge mode**: one person controls the screen and reads words aloud to the group; they see the full, in-order answer list and record a simple Correct/Wrong call instead of guessing from a picker
 - Full keyboard control (see the in-app rules/shortcuts panel, press `?`)
 - Dark mode follows system preference
 
 ## Running locally
 
-No build step — plain HTML/CSS/JS using native ES modules.
+No build step, plain HTML/CSS/JS using native ES modules.
 
 ```bash
 git clone https://github.com/MALTOisHERE/draw.git
@@ -48,7 +48,7 @@ Includes a `Dockerfile` and `docker-compose.yml` (nginx:alpine serving the stati
 docker compose up -d
 ```
 
-All game state lives in each visitor's own browser `localStorage` — there's no backend and no shared database, so every visitor automatically gets their own private, isolated game with nothing to configure.
+All game state lives in each visitor's own browser `localStorage`. There's no backend and no shared database, so every visitor automatically gets their own private, isolated game with nothing to configure.
 
 ---
 
