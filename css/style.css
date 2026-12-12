@@ -77,10 +77,14 @@ body{
 }
 .masthead{
   display:flex;
+  flex-wrap:wrap;
   align-items:baseline;
   justify-content:space-between;
   gap:12px;
+  row-gap:10px;
 }
+.masthead-title{min-width:0}
+.masthead-controls{display:flex; gap:8px; align-items:center; flex:none}
 .masthead h1{
   font-family:var(--font-display);
   font-weight:900;
@@ -273,7 +277,7 @@ h2.section-title{
 .word-list ol{margin:0; padding-inline-start:20px; display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:700; color:var(--ink-soft)}
 .word-list li.current{color:var(--accent2)}
 @media (max-width: 640px){
-  .play-layout{flex-direction:column}
+  .play-layout{flex-direction:column; align-items:stretch}
   .word-list{width:100%; border-inline-start:0; border-top:1px solid var(--line); padding-inline-start:0; padding-top:12px; max-height:160px}
 }
 
@@ -453,4 +457,19 @@ footer.credit{text-align:center; font-size:12px; color:var(--ink-soft); padding-
 
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important; animation:none !important}
+}
+
+/* ---- phones: force the masthead controls onto their own line and
+   enlarge small tap targets (swatches, steppers, icon buttons) ---- */
+@media (max-width: 480px){
+  .masthead-controls{flex-basis:100%; justify-content:flex-end}
+  .iconbtn{width:44px; height:44px}
+  .stepper-btn{width:36px; height:36px}
+  .player-swatches{gap:10px}
+  .swatch{width:22px; height:22px}
+  .lang-switch{height:44px}
+  .switch{width:50px; height:30px}
+  .switch .knob{width:24px; height:24px}
+  .switch input:checked + .track + .knob{transform:translateX(20px)}
+  :dir(rtl) .switch input:checked + .track + .knob{transform:translateX(-20px)}
 }
