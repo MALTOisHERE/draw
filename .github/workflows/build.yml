@@ -1,0 +1,62 @@
+name: Build and Publish Image
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: build-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Compute short SHA
+        id: vars
+        run: echo "sha_short=$(git rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The sbom input below needs the docker-container driver (BuildKit
+      # attestation support) - the default "docker" driver on a bare runner
+      # doesn't support attaching attestations to a pushed image.
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          push: true
+          sbom: true
+          tags: |
+            ghcr.io/maltoishere/draw:latest
+            ghcr.io/maltoishere/draw:${{ steps.vars.outputs.sha_short }}
+
+      - name: Job summary
+        if: always()
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          SHA: ${{ steps.vars.outputs.sha_short }}
+        run: |
+          {
+            echo "### Image publish summary"
+            echo ""
+            echo "- Build/push step: $BUILD_OUTCOME"
+            echo "- Pushed: \`ghcr.io/maltoishere/draw:latest\`"
+            echo "- Pushed: \`ghcr.io/maltoishere/draw:$SHA\`"
+            echo "- To roll back: run Deploy with tag \`$SHA\` (or any earlier image's SHA tag)"
+          } >> "$GITHUB_STEP_SUMMARY"

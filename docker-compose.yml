@@ -1,6 +1,7 @@
 services:
-  game:
-    build: .
-    ports:
-      - "8080:80"
+  draw:
+    image: ghcr.io/maltoishere/draw:${DRAW_IMAGE_TAG:-latest}
+    container_name: draw
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:3004:80"

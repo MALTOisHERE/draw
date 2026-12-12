@@ -42,10 +42,13 @@ js/
 
 ## Deployment
 
-Includes a `Dockerfile` and `docker-compose.yml` (nginx:alpine serving the static files) for VPS hosting:
+Ships as a container image (`nginx:alpine` serving the static files), built and pushed to `ghcr.io/maltoishere/draw` by the `Build and Publish Image` GitHub Action. The VPS pulls that image and runs it via `docker-compose.yml`:
 
 ```bash
+docker compose pull
 docker compose up -d
 ```
+
+Build the image locally instead of pulling it with `docker build -t draw . && docker run -p 8080:80 draw`.
 
 All game state lives in each visitor's own browser `localStorage`. There's no backend and no shared database, so every visitor automatically gets their own private, isolated game with nothing to configure.

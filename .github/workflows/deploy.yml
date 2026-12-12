@@ -1,0 +1,71 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Image tag to deploy. "latest" for a normal deploy, or a short commit SHA (from a prior Image publish summary) to roll back to that build'
+        required: false
+        default: 'latest'
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate tag input
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! [[ "$TAG" =~ ^[a-zA-Z0-9_.-]+$ ]]; then
+            echo "Invalid tag: must be alphanumeric plus . _ -" >&2
+            exit 1
+          fi
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${{ secrets.VPS_PORT || '22' }}" -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
+
+      # The /var/www/draw checkout is a deploy target, not somewhere anyone
+      # hand-edits - `git fetch` + `reset --hard` keeps it mirroring main
+      # exactly and can never fail with "local changes would be overwritten"
+      # the way `git pull` could. This only syncs docker-compose.yml (and
+      # anything else tracked); the app itself is a prebuilt image pulled
+      # from GHCR below. The GHCR login uses this run's own GITHUB_TOKEN
+      # (read-only, expires when the job ends) so the VPS never needs a
+      # long-lived registry credential of its own.
+      - name: Deploy over SSH
+        id: deploy
+        env:
+          TAG: ${{ inputs.tag }}
+          GHCR_ACTOR: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${{ secrets.VPS_PORT || '22' }}" \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+            "cd /var/www/draw && git fetch origin main && git reset --hard origin/main && echo '$GHCR_TOKEN' | docker login ghcr.io -u '$GHCR_ACTOR' --password-stdin && DRAW_IMAGE_TAG='$TAG' docker compose pull && DRAW_IMAGE_TAG='$TAG' docker compose up -d && docker logout ghcr.io"
+
+      - name: Job summary
+        if: always()
+        env:
+          DEPLOY_OUTCOME: ${{ steps.deploy.outcome }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          {
+            echo "### Deploy summary"
+            echo ""
+            echo "- Target: production VPS"
+            echo "- Image tag deployed: \`$TAG\`"
+            echo "- SSH deploy step: $DEPLOY_OUTCOME"
+          } >> "$GITHUB_STEP_SUMMARY"
