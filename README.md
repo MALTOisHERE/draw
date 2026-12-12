@@ -49,7 +49,3 @@ docker compose up -d
 ```
 
 All game state lives in each visitor's own browser `localStorage`. There's no backend and no shared database, so every visitor automatically gets their own private, isolated game with nothing to configure.
-
----
-
-by [malto](https://github.com/MALTOisHERE)
